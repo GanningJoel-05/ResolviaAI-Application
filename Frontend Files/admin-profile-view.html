@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Profile - ResolviaAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <style>
+        .profile-wrapper { max-width: 820px; margin: 0 auto; }
+
+        /* Hero card */
+        .pv-hero {
+            border-radius: 18px; overflow: hidden;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 24px rgba(79,70,229,0.1);
+            border: 1px solid rgba(79,70,229,0.12);
+        }
+        .pv-banner {
+            height: 110px;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #8b5cf6 100%);
+            position: relative; overflow: hidden;
+        }
+        .pv-banner::after {
+            content: "";
+            position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+            background-size: 60px 60px;
+        }
+        .pv-body-section {
+            background: var(--card-bg, #fff); padding: 0 1.75rem 1.5rem;
+        }
+        [data-theme="dark"] .pv-body-section { background: #1e293b; }
+
+        /* Avatar over banner */
+        .pv-avatar-wrap {
+            margin-top: -44px; margin-bottom: 0.75rem;
+            position: relative; display: inline-block;
+        }
+        .pv-avatar {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+            color: #fff; font-size: 2.2rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            border: 4px solid var(--card-bg, #fff);
+            box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+            position: relative; overflow: hidden;
+        }
+        [data-theme="dark"] .pv-avatar { border-color: #1e293b; }
+        .pv-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .pv-online-ring {
+            position: absolute; bottom: 4px; right: 4px;
+            width: 18px; height: 18px; border-radius: 50%;
+            border: 3px solid var(--card-bg, #fff); z-index: 2;
+        }
+        [data-theme="dark"] .pv-online-ring { border-color: #1e293b; }
+
+        .pv-name  { font-size: 1.4rem; font-weight: 800; color: var(--text-color,#111827); }
+        [data-theme="dark"] .pv-name { color: #f1f5f9; }
+        .pv-un    { font-size: 0.88rem; color: #6366f1; font-weight: 700; margin-top: 2px; }
+        .pv-email { font-size: 0.85rem; color: #6b7280; margin-top: 2px; }
+        .pv-meta  { font-size: 0.78rem; color: #9ca3af; margin-top: 4px; }
+
+        .pv-badges { display: flex; gap: 0.5rem; margin-top: 0.65rem; flex-wrap: wrap; align-items: center; }
+        .badge { border-radius: 99px; font-size: 0.75rem; font-weight: 700; padding: 3px 12px; }
+        .badge-admin   { background: #ede9fe; color: #5b21b6; }
+        .badge-online  { background: #dcfce7; color: #166534; }
+        .badge-offline { background: #f1f5f9; color: #374151; }
+        [data-theme="dark"] .badge-admin   { background: #312e81; color: #c4b5fd; }
+        [data-theme="dark"] .badge-online  { background: #064e3b; color: #6ee7b7; }
+        [data-theme="dark"] .badge-offline { background: #1e293b; color: #94a3b8; }
+
+        /* Action row */
+        .pv-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+        .btn-chat {
+            flex: 1; min-width: 140px; padding: 0.7rem 1.5rem;
+            background: linear-gradient(135deg,#4f46e5,#6366f1); color: #fff;
+            border: none; border-radius: 10px; font-weight: 700;
+            font-size: 0.9rem; cursor: pointer; font-family: inherit;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-chat:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn-outline {
+            flex: 1; min-width: 140px; padding: 0.7rem 1.5rem;
+            background: transparent; border: 1.5px solid rgba(79,70,229,0.3);
+            color: #4f46e5; border-radius: 10px; font-weight: 700;
+            font-size: 0.9rem; cursor: pointer; font-family: inherit;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; transition: all 0.2s;
+        }
+        .btn-outline:hover { background: rgba(79,70,229,0.07); }
+        [data-theme="dark"] .btn-outline { color: #a5b4fc; border-color: rgba(165,180,252,0.3); }
+
+        /* Section card */
+        .pv-card {
+            background: var(--card-bg, #fff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 16px; padding: 1.5rem 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+        [data-theme="dark"] .pv-card { background: #1e293b; border-color: #334155; }
+        .pv-section-title {
+            font-size: 0.85rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.07em; color: #6b7280;
+            margin-bottom: 1rem; padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        [data-theme="dark"] .pv-section-title { border-color: #334155; }
+
+        /* Stats grid */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 1rem; }
+        .stat-box {
+            background: var(--bg-color, #f8fafc);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 12px; padding: 1.1rem 1rem; text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-box:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        [data-theme="dark"] .stat-box { background: #0f172a; border-color: #334155; }
+        .stat-num { font-size: 2rem; font-weight: 800; color: #4f46e5; line-height: 1; }
+        .stat-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+                    letter-spacing: 0.06em; color: #6b7280; margin-bottom: 0.35rem; }
+
+        /* Info rows */
+        .info-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.7rem 0; border-bottom: 1px solid var(--border-color,#f1f5f9);
+            font-size: 0.88rem;
+        }
+        [data-theme="dark"] .info-row { border-color: #334155; }
+        .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .info-label { color: #6b7280; font-weight: 500; }
+        .info-value { color: var(--text-color,#111827); font-weight: 600; }
+        [data-theme="dark"] .info-value { color: #f1f5f9; }
+
+        /* Recent tickets mini list */
+        .mini-ticket {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.65rem 0; border-bottom: 1px solid var(--border-color,#f1f5f9);
+            font-size: 0.85rem;
+        }
+        [data-theme="dark"] .mini-ticket { border-color: #334155; }
+        .mini-ticket:last-child { border-bottom: none; }
+        .mini-ticket-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .dot-resolved { background: #10b981; }
+        .dot-open     { background: #f59e0b; }
+        .dot-progress { background: #6366f1; }
+        .mini-ticket-title { flex: 1; color: var(--text-color,#111827); font-weight: 500;
+                              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        [data-theme="dark"] .mini-ticket-title { color: #f1f5f9; }
+        .mini-ticket-date { font-size: 0.75rem; color: #9ca3af; white-space: nowrap; }
+
+        @media (max-width: 640px) {
+            .pv-actions { flex-direction: column; }
+            .stat-grid  { grid-template-columns: 1fr 1fr; }
+            .pv-card    { padding: 1.1rem; }
+        }
+    </style>
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar" id="adminSidebar">
+        <div class="sidebar-header"><h2>ResolviaAI</h2></div>
+        <ul class="sidebar-menu">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="ticket-management.html">Ticket Management</a></li>
+            <li><a href="ai-decision-panel.html">AI Decision Panel</a></li>
+            <li><a href="admin-activity-log.html">Activity Log</a></li>
+            <li class="active"><a href="admin-profile.html">My Profile</a></li>
+            <li><a href="admin-settings.html">Settings</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <nav class="admin-nav">
+            <div class="nav-title" id="pageNavTitle">Admin Profile</div>
+            <div class="nav-right">
+                <button class="theme-toggle-btn" onclick="toggleTheme()">🌙</button>
+                <div class="user-profile" onclick="window.location.href='admin-profile.html'" style="cursor:pointer;">
+                    <div class="avatar-circle" id="myAdminAvatar">A</div>
+                    <span class="user-name" id="myAdminNameText">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </nav>
+
+        <main class="admin-content">
+            <div class="profile-wrapper">
+
+                <a href="admin-profile.html" style="display:inline-flex;align-items:center;gap:0.4rem;
+                    color:var(--primary-accent);font-size:0.88rem;text-decoration:none;
+                    margin-bottom:1.25rem;font-weight:600;">← Back to My Profile</a>
+
+                <!-- ── Hero Card ──────────────────────────────────── -->
+                <div class="pv-hero">
+                    <div class="pv-banner"></div>
+                    <div class="pv-body-section">
+                        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                            <div>
+                                <div class="pv-avatar-wrap">
+                                    <div class="pv-avatar" id="viewAdminAvatar">A
+                                        <span class="pv-online-ring" id="viewOnlineDot" style="background:#94a3b8;"></span>
+                                    </div>
+                                </div>
+                                <div class="pv-name"  id="viewAdminName">Loading...</div>
+                                <div class="pv-un"    id="viewAdminUsername">@—</div>
+                                <div class="pv-email" id="viewAdminEmail"></div>
+                                <div class="pv-meta"  id="viewAdminSince"></div>
+                                <div class="pv-badges">
+                                    <span class="badge badge-admin">🛡 Administrator</span>
+                                    <span id="viewOnlineBadge" class="badge badge-offline">⚫ Offline</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pv-actions">
+                            <button class="btn-chat" onclick="openChatWithAdmin()">
+                                💬 Send Message
+                            </button>
+                            <button class="btn-outline" onclick="window.location.href='admin-profile.html'">
+                                👤 My Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Performance Stats ──────────────────────────── -->
+                <div class="pv-card">
+                    <div class="pv-section-title">📊 Performance Stats
+                        <span style="font-size:0.7rem;color:#9ca3af;font-weight:400;text-transform:none;letter-spacing:0;">
+                            Visible to admins only
+                        </span>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <div class="stat-lbl">Tickets Solved</div>
+                            <div class="stat-num" id="vStatSolved">—</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-lbl">Users Blocked</div>
+                            <div class="stat-num" style="color:#ef4444;" id="vStatBlocked">—</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-lbl">Admin Since</div>
+                            <div class="stat-num" style="font-size:1rem;padding-top:0.4rem;" id="vStatSince">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Account Info ───────────────────────────────── -->
+                <div class="pv-card">
+                    <div class="pv-section-title">🪪 Account Information</div>
+                    <div class="info-row">
+                        <span class="info-label">Full Name</span>
+                        <span class="info-value" id="infoName">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Username</span>
+                        <span class="info-value" id="infoUsername" style="color:#6366f1;">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email Address</span>
+                        <span class="info-value" id="infoEmail">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Role</span>
+                        <span class="info-value">
+                            <span class="badge badge-admin">🛡 Administrator</span>
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Online Status</span>
+                        <span class="info-value" id="infoStatus">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value" id="infoSince">—</span>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="common.js"></script>
+    <script src="theme.js"></script>
+    <script src="admin-dashboard.js"></script>
+    <script>
+    let _viewAdminId = null;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!requireAdmin()) return;
+
+        // Load my own profile for nav
+        try {
+            const me = await fetch(API_BASE_URL + "/user/profile", { headers: getAuthHeaders() });
+            if (me.ok) {
+                const d = await me.json();
+                const av = document.getElementById("myAdminAvatar");
+                const nm = document.getElementById("myAdminNameText");
+                if (av) av.textContent = (d.name||"A").charAt(0).toUpperCase();
+                if (nm) nm.textContent = "Admin: " + d.name;
+                if (d.id) {
+                    localStorage.setItem("currentUserId", d.id);
+                    localStorage.setItem("adminLastSeen_"+d.id, Date.now());
+                }
+            }
+        } catch(e) {}
+
+        const params  = new URLSearchParams(window.location.search);
+        const adminId = params.get("adminId");
+        if (!adminId) { window.location.href = "admin-profile.html"; return; }
+        _viewAdminId = parseInt(adminId);
+
+        try {
+            const res = await fetch(API_BASE_URL + "/admin/admin-profile/" + adminId, { headers: getAuthHeaders() });
+            if (!res.ok) { showToast("Admin not found", "error"); return; }
+            const d = await res.json();
+
+            // Nav + page title
+            const displayName = d.name || "Admin";
+            document.getElementById("pageNavTitle").textContent = displayName + "'s Profile";
+            document.title = displayName + " - ResolviaAI";
+
+            // Hero
+            document.getElementById("viewAdminName").textContent     = displayName;
+            document.getElementById("viewAdminUsername").textContent = d.username ? "@" + d.username : "@—";
+            document.getElementById("viewAdminEmail").textContent    = d.email || "";
+
+            const since = d.createdAt
+                ? new Date(d.createdAt).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})
+                : "—";
+            document.getElementById("viewAdminSince").textContent = "Member since " + since;
+
+            // Stats
+            document.getElementById("vStatSolved").textContent  = d.ticketsSolved ?? "0";
+            document.getElementById("vStatBlocked").textContent = d.usersBlocked  ?? "0";
+            document.getElementById("vStatSince").textContent   = d.createdAt
+                ? new Date(d.createdAt).toLocaleDateString("en-IN",{month:"short",year:"numeric"})
+                : "—";
+
+            // Account info rows
+            document.getElementById("infoName").textContent     = displayName;
+            document.getElementById("infoUsername").textContent = d.username ? "@" + d.username : "—";
+            document.getElementById("infoEmail").textContent    = d.email || "—";
+            document.getElementById("infoSince").textContent    = since;
+
+            // Avatar
+            const avatarEl = document.getElementById("viewAdminAvatar");
+            const dot      = document.getElementById("viewOnlineDot");
+            const photo    = localStorage.getItem("profilePic_admin_" + adminId);
+            if (photo && avatarEl) {
+                avatarEl.innerHTML =
+                    `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">`;
+                if (dot) avatarEl.appendChild(dot);
+            } else if (avatarEl) {
+                avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                if (dot) avatarEl.appendChild(dot);
+            }
+
+            // Online status — from DB lastSeenAt (cross-device accurate)
+            const isOnline = !!d.isOnline;
+            if (dot) dot.style.background = isOnline ? "#10b981" : "#94a3b8";
+            const badge  = document.getElementById("viewOnlineBadge");
+            const status = document.getElementById("infoStatus");
+            if (badge) {
+                badge.textContent = isOnline ? "🟢 Online" : "⚫ Offline";
+                badge.className   = isOnline ? "badge badge-online" : "badge badge-offline";
+            }
+            if (status) {
+                status.textContent = isOnline ? "🟢 Online now" : "⚫ Offline";
+                status.style.color = isOnline ? "#10b981" : "#6b7280";
+            }
+
+        } catch(e) { showToast("Failed to load admin profile", "error"); }
+    });
+
+    function openChatWithAdmin() {
+        if (!_viewAdminId) return;
+        localStorage.setItem("chatWithAdminId", _viewAdminId);
+        window.location.href = "admin-chat.html";
+    }
+    </script>
+    <script>(function(){var u=localStorage.getItem("currentUserId");if(u&&localStorage.getItem("role")==="ADMIN")localStorage.setItem("adminLastSeen_"+u,Date.now().toString());})();</script>
+</body>
+</html>

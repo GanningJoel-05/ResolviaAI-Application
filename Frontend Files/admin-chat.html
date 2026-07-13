@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Chat - ResolviaAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <style>
+        /* ── Layout ────────────────────────────────────────────────── */
+        .chat-page-wrap {
+            display: flex;
+            height: calc(100vh - 64px);
+            gap: 0;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar: Admin List ───────────────────────────────────── */
+        .chat-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-color, #e5e7eb);
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg, #fff);
+            overflow: hidden;
+        }
+        [data-theme="dark"] .chat-sidebar { background: #1e293b; border-color: #334155; }
+
+        .chat-sidebar-hdr {
+            padding: 1rem 1.1rem 0.75rem;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            font-weight: 700; font-size: 0.9rem;
+            color: var(--text-color, #111827);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        [data-theme="dark"] .chat-sidebar-hdr { color: #f1f5f9; border-color: #334155; }
+
+        .admin-list { flex: 1; overflow-y: auto; padding: 0.5rem 0; }
+        .admin-list-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.65rem 1.1rem;
+            cursor: pointer; border-left: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .admin-list-item:hover   { background: rgba(79,70,229,0.06); }
+        .admin-list-item.active  {
+            background: rgba(79,70,229,0.1);
+            border-left-color: #4f46e5;
+        }
+        .ali-av {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff; font-size: 0.95rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; position: relative;
+        }
+        .ali-dot {
+            position: absolute; bottom: 1px; right: 1px;
+            width: 9px; height: 9px; border-radius: 50%;
+            border: 2px solid var(--card-bg, #fff);
+        }
+        [data-theme="dark"] .ali-dot { border-color: #1e293b; }
+        .ali-dot.on  { background: #10b981; }
+        .ali-dot.off { background: #94a3b8; }
+        .ali-info { flex: 1; min-width: 0; }
+        .ali-name { font-size: 0.85rem; font-weight: 600;
+                    color: var(--text-color, #111827); white-space: nowrap;
+                    overflow: hidden; text-overflow: ellipsis; }
+        [data-theme="dark"] .ali-name { color: #f1f5f9; }
+        .ali-status { font-size: 0.72rem; color: #6b7280; margin-top: 1px; }
+        .ali-unread {
+            background: #4f46e5; color: #fff;
+            font-size: 0.65rem; font-weight: 700;
+            min-width: 18px; height: 18px; border-radius: 99px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 4px; flex-shrink: 0;
+        }
+
+        /* ── Main chat area ────────────────────────────────────────── */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--background, #f8fafc);
+        }
+        [data-theme="dark"] .chat-main { background: #0f172a; }
+
+        /* ── Chat header ───────────────────────────────────────────── */
+        .chat-hdr {
+            background: var(--card-bg, #fff);
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+            display: flex; align-items: center; gap: 0.85rem;
+            flex-shrink: 0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        [data-theme="dark"] .chat-hdr { background: #1e293b; border-color: #334155; }
+        .chat-hdr-av {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff; font-size: 1.05rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; position: relative; overflow: hidden;
+        }
+        .chat-hdr-av img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+        .chat-hdr-dot {
+            position: absolute; bottom: 1px; right: 1px;
+            width: 11px; height: 11px; border-radius: 50%;
+            border: 2px solid var(--card-bg, #fff); z-index: 2;
+        }
+        [data-theme="dark"] .chat-hdr-dot { border-color: #1e293b; }
+        .chat-hdr-name {
+            font-weight: 700; font-size: 0.97rem;
+            color: var(--text-color, #111827);
+        }
+        [data-theme="dark"] .chat-hdr-name { color: #f1f5f9; }
+        .chat-hdr-sub { font-size: 0.75rem; color: #6b7280; margin-top: 1px; }
+        .live-badge {
+            margin-left: auto; font-size: 0.72rem; color: #10b981;
+            font-weight: 700; display: flex; align-items: center; gap: 0.3rem;
+            background: rgba(16,185,129,0.1); padding: 3px 10px;
+            border-radius: 99px; border: 1px solid rgba(16,185,129,0.25);
+        }
+
+        /* ── Messages body ─────────────────────────────────────────── */
+        .chat-body {
+            flex: 1; overflow-y: auto;
+            padding: 1.25rem 1.5rem;
+            display: flex; flex-direction: column; gap: 0.35rem;
+        }
+        /* Subtle grid pattern on chat background */
+        .chat-body {
+            background-image:
+                radial-gradient(circle, rgba(79,70,229,0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* ── Input footer ──────────────────────────────────────────── */
+        .chat-foot {
+            background: var(--card-bg, #fff);
+            padding: 0.85rem 1.25rem;
+            border-top: 1px solid var(--border-color, #e5e7eb);
+            display: flex; gap: 0.6rem; align-items: flex-end;
+            flex-shrink: 0;
+            box-shadow: 0 -1px 4px rgba(0,0,0,0.04);
+        }
+        [data-theme="dark"] .chat-foot { background: #1e293b; border-color: #334155; }
+        .chat-ta {
+            flex: 1; padding: 0.65rem 1.1rem;
+            border: 1.5px solid var(--border-color, #e5e7eb);
+            border-radius: 24px; font-size: 0.9rem; font-family: inherit;
+            background: var(--background, #f8fafc); color: var(--text-color, #111827);
+            resize: none; max-height: 120px; min-height: 44px;
+            line-height: 1.45; outline: none; transition: border-color 0.2s;
+        }
+        [data-theme="dark"] .chat-ta { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+        .chat-ta:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+        .chat-send {
+            padding: 0.65rem 1.35rem; border-radius: 24px; border: none;
+            background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit;
+            transition: opacity 0.2s, transform 0.15s; flex-shrink: 0;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .chat-send:hover  { opacity: 0.88; transform: translateY(-1px); }
+        .chat-send:active { transform: scale(0.97); }
+
+        /* ── Bubbles ───────────────────────────────────────────────── */
+        .msg-row { display: flex; align-items: flex-end; gap: 0.45rem; }
+        .msg-row.mine   { flex-direction: row-reverse; }
+        .msg-row.theirs { flex-direction: row; }
+        .msg-av-sm {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; font-size: 0.7rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; margin-bottom: 2px;
+        }
+        .msg-bub {
+            max-width: 62%; padding: 0.65rem 1rem; border-radius: 18px;
+            font-size: 0.9rem; line-height: 1.5; position: relative;
+            word-break: break-word; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .msg-row.mine   .msg-bub {
+            background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+            border-bottom-right-radius: 5px;
+        }
+        .msg-row.theirs .msg-bub {
+            background: var(--card-bg, #fff); color: var(--text-color, #111827);
+            border: 1px solid var(--border-color, #e5e7eb); border-bottom-left-radius: 5px;
+        }
+        [data-theme="dark"] .msg-row.theirs .msg-bub {
+            background: #1e293b; border-color: #334155; color: #f1f5f9;
+        }
+        .msg-del  { font-style: italic; opacity: 0.5; font-size: 0.82rem; }
+        .msg-edit-tag { font-size: 0.68rem; opacity: 0.6; margin-top: 3px; }
+        .msg-time { font-size: 0.67rem; opacity: 0.55; margin-top: 4px;
+                    white-space: nowrap; display: block; }
+
+        /* Hover actions */
+        .msg-actions {
+            display: flex; gap: 0.3rem; margin-top: 5px;
+            opacity: 0; pointer-events: none; transition: opacity 0.15s;
+            justify-content: flex-end;
+        }
+        .msg-bub:hover .msg-actions,
+        .msg-actions:hover { opacity: 1; pointer-events: auto; }
+        .act-btn {
+            padding: 2px 9px; border-radius: 5px; border: none;
+            background: rgba(255,255,255,0.22); color: #fff;
+            font-size: 0.68rem; cursor: pointer; font-family: inherit; transition: background 0.15s;
+        }
+        .act-btn:hover { background: rgba(255,255,255,0.38); }
+        .act-del { background: rgba(220,38,38,0.55) !important; }
+        .act-del:hover { background: rgba(220,38,38,0.75) !important; }
+
+        .date-div {
+            text-align: center; font-size: 0.7rem; color: #9ca3af;
+            margin: 0.75rem 0; font-weight: 600;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .date-div::before, .date-div::after {
+            content: ""; flex: 1; height: 1px;
+            background: var(--border-color, #e5e7eb);
+        }
+        .chat-empty {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 0.75rem; color: #9ca3af; font-size: 0.9rem; padding: 3rem;
+            text-align: center;
+        }
+        .chat-empty .empty-icon { font-size: 3rem; }
+        .chat-empty .empty-title { font-weight: 700; color: var(--text-color, #374151); }
+        [data-theme="dark"] .chat-empty .empty-title { color: #94a3b8; }
+
+        /* Empty state - no admin selected */
+        .no-chat-selected {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1rem; padding: 2rem; text-align: center;
+        }
+        .no-chat-icon { font-size: 4rem; }
+        .no-chat-title { font-size: 1.15rem; font-weight: 700;
+                         color: var(--text-color, #374151); }
+        .no-chat-sub   { font-size: 0.88rem; color: #6b7280; max-width: 280px; line-height: 1.5; }
+        [data-theme="dark"] .no-chat-title { color: #f1f5f9; }
+
+        /* Edit modal */
+        .edit-modal-bg {
+            display: none; position: fixed; inset: 0; z-index: 99999;
+            background: rgba(0,0,0,0.5); align-items: center;
+            justify-content: center; padding: 1rem;
+        }
+        .edit-modal-bg.open { display: flex; }
+        .edit-modal-box {
+            background: var(--card-bg, #fff); border-radius: 16px;
+            padding: 1.5rem; width: 100%; max-width: 440px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+            animation: modalIn 0.2s ease;
+        }
+        [data-theme="dark"] .edit-modal-box { background: #1e293b; }
+        @keyframes modalIn {
+            from { opacity:0; transform: scale(0.95); }
+            to   { opacity:1; transform: scale(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-sidebar { width: 68px; }
+            .ali-info, .ali-unread { display: none; }
+            .chat-sidebar-hdr span { display: none; }
+            .msg-bub { max-width: 82%; }
+        }
+    </style>
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar" id="adminSidebar">
+        <div class="sidebar-header"><h2>ResolviaAI</h2></div>
+        <ul class="sidebar-menu">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="ticket-management.html">Ticket Management</a></li>
+            <li><a href="ai-decision-panel.html">AI Decision Panel</a></li>
+            <li><a href="admin-activity-log.html">Activity Log</a></li>
+            <li class="active"><a href="admin-profile.html">My Profile</a></li>
+            <li><a href="admin-settings.html">Settings</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <nav class="admin-nav">
+            <div class="nav-title">Admin Chat</div>
+            <div class="nav-right">
+                <button class="theme-toggle-btn" onclick="toggleTheme()">🌙</button>
+                <div class="user-profile" onclick="window.location.href='admin-profile.html'" style="cursor:pointer;">
+                    <div class="avatar-circle" id="myAdminAvatar">A</div>
+                    <span class="user-name" id="myAdminNameText">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </nav>
+
+        <main class="admin-content" style="padding:0; overflow:hidden;">
+            <div class="chat-page-wrap">
+
+                <!-- LEFT: Admin list sidebar -->
+                <div class="chat-sidebar">
+                    <div class="chat-sidebar-hdr">
+                        💬 <span>Admins</span>
+                    </div>
+                    <div class="admin-list" id="adminListPanel">
+                        <div style="padding:1rem;font-size:0.8rem;color:#9ca3af;text-align:center;">Loading...</div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Chat area -->
+                <div class="chat-main" id="chatMain">
+
+                    <!-- Default: no admin selected -->
+                    <div class="no-chat-selected" id="noChatState">
+                        <div class="no-chat-icon">💬</div>
+                        <div class="no-chat-title">Select an Admin to Chat</div>
+                        <div class="no-chat-sub">
+                            Choose a team member from the left panel to start or continue a conversation.
+                        </div>
+                    </div>
+
+                    <!-- Active chat (hidden until admin selected) -->
+                    <div id="activeChatWrap" style="display:none; flex-direction:column; flex:1; overflow:hidden; height:100%;">
+                        <!-- Header -->
+                        <div class="chat-hdr">
+                            <div class="chat-hdr-av" id="chatHdrAv">A
+                                <span class="chat-hdr-dot" id="chatHdrDot" style="background:#94a3b8;"></span>
+                            </div>
+                            <div>
+                                <div class="chat-hdr-name" id="chatHdrName">—</div>
+                                <div class="chat-hdr-sub"  id="chatHdrSub">Admin</div>
+                            </div>
+                            <span class="live-badge">🔄 Live</span>
+                        </div>
+
+                        <!-- Messages -->
+                        <div class="chat-body" id="chatBody">
+                            <div class="chat-empty">
+                                <div class="empty-icon">💬</div>
+                                <div class="empty-title">Loading conversation...</div>
+                            </div>
+                        </div>
+
+                        <!-- Input -->
+                        <div class="chat-foot">
+                            <textarea id="chatInput" class="chat-ta" rows="1"
+                                placeholder="Type a message... (Enter to send, Shift+Enter for new line)"
+                                onkeydown="handleChatKey(event)"
+                                oninput="autoResize(this)"></textarea>
+                            <button class="chat-send" onclick="sendMsg()">
+                                Send
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="edit-modal-bg" id="editModal">
+        <div class="edit-modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <span style="font-weight:700;font-size:0.95rem;color:var(--text-color);">✏️ Edit Message</span>
+                <button onclick="closeEdit()" style="background:none;border:none;cursor:pointer;
+                    color:#6b7280;font-size:1.2rem;line-height:1;">✕</button>
+            </div>
+            <textarea id="editInput" rows="3" style="width:100%;padding:0.65rem 1rem;
+                border:1.5px solid var(--border-color,#e5e7eb);border-radius:10px;font-size:0.9rem;
+                font-family:inherit;resize:vertical;background:var(--background);
+                color:var(--text-color);box-sizing:border-box;margin-bottom:0.85rem;outline:none;"
+                onfocus="this.style.borderColor='#4f46e5'"
+                onblur="this.style.borderColor=''"></textarea>
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+                <button onclick="closeEdit()" style="padding:0.5rem 1.2rem;border-radius:8px;
+                    border:1px solid var(--border-color,#e5e7eb);background:transparent;
+                    color:var(--text-color);font-size:0.88rem;cursor:pointer;font-family:inherit;">
+                    Cancel
+                </button>
+                <button onclick="submitEdit()" style="padding:0.5rem 1.25rem;border-radius:8px;
+                    border:none;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;
+                    font-size:0.88rem;font-weight:700;cursor:pointer;font-family:inherit;">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script src="theme.js"></script>
+    <script src="admin-dashboard.js"></script>
+    <script>
+    let _myId = null, _myName = null, _otherId = null, _editId = null, _poll = null;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!requireAdmin()) return;
+
+        // Load my profile
+        try {
+            const me = await fetch(API_BASE_URL + "/user/profile", { headers: getAuthHeaders() });
+            if (me.ok) {
+                const d = await me.json();
+                _myId = d.id; _myName = d.name;
+                const av = document.getElementById("myAdminAvatar");
+                const nm = document.getElementById("myAdminNameText");
+                if (av) av.textContent = (d.name||"A").charAt(0).toUpperCase();
+                if (nm) nm.textContent = "Admin: " + d.name;
+                if (d.id) {
+                    localStorage.setItem("currentUserId", d.id);
+                    localStorage.setItem("adminLastSeen_"+d.id, Date.now());
+                }
+            }
+        } catch(e) {}
+
+        // Load admin list for sidebar
+        await loadAdminList();
+
+        // If arriving from admin-profile-view with a pre-selected admin, open that chat
+        const preSelected = localStorage.getItem("chatWithAdminId");
+        if (preSelected) {
+            localStorage.removeItem("chatWithAdminId");
+            openChat(parseInt(preSelected));
+        }
+    });
+
+    async function loadAdminList() {
+        const panel = document.getElementById("adminListPanel");
+        try {
+            const res = await fetch(API_BASE_URL + "/admin/admins", { headers: getAuthHeaders() });
+            if (!res.ok) { panel.innerHTML = '<div style="padding:1rem;font-size:0.8rem;color:#ef4444;">Failed to load</div>'; return; }
+            const admins = await res.json();
+            const others = admins.filter(a => a.id !== _myId);
+            if (!others.length) {
+                panel.innerHTML = '<div style="padding:1rem;font-size:0.8rem;color:#9ca3af;text-align:center;">No other admins yet.</div>';
+                return;
+            }
+            panel.innerHTML = others.map(a => {
+                const lastSeen = parseInt(localStorage.getItem("adminLastSeen_"+a.id)||"0");
+                const online   = (Date.now()-lastSeen) < 15*60*1000 && lastSeen > 0;
+                const initials = (a.name||"A").charAt(0).toUpperCase();
+                return `<div class="admin-list-item" id="ali_${a.id}" onclick="openChat(${a.id})">
+                    <div class="ali-av">${initials}
+                        <span class="ali-dot ${online?'on':'off'}"></span>
+                    </div>
+                    <div class="ali-info">
+                        <div class="ali-name">${a.name||"Admin"}</div>
+                        <div class="ali-status">${online?"🟢 Online":"⚫ Offline"}</div>
+                    </div>
+                </div>`;
+            }).join("");
+        } catch(e) {
+            panel.innerHTML = '<div style="padding:1rem;font-size:0.8rem;color:#ef4444;">Error loading admins</div>';
+        }
+    }
+
+    async function openChat(adminId) {
+        // Clear old poll
+        if (_poll) { clearInterval(_poll); _poll = null; }
+        _otherId = adminId;
+
+        // Mark active in sidebar
+        document.querySelectorAll(".admin-list-item").forEach(el => el.classList.remove("active"));
+        const ali = document.getElementById("ali_"+adminId);
+        if (ali) ali.classList.add("active");
+
+        // Show chat area
+        document.getElementById("noChatState").style.display = "none";
+        const wrap = document.getElementById("activeChatWrap");
+        wrap.style.display = "flex";
+
+        // Load partner info for header
+        try {
+            const r = await fetch(API_BASE_URL + "/admin/admin-profile/" + adminId, { headers: getAuthHeaders() });
+            if (r.ok) {
+                const d = await r.json();
+                document.getElementById("chatHdrName").textContent = d.name || "Admin";
+                const av  = document.getElementById("chatHdrAv");
+                const dot = document.getElementById("chatHdrDot");
+                const sub = document.getElementById("chatHdrSub");
+                const photo = localStorage.getItem("profilePic_admin_"+adminId);
+                if (photo && av) {
+                    av.innerHTML = `<img src="${photo}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">`;
+                    if (dot) av.appendChild(dot);
+                } else if (av) {
+                    av.textContent = (d.name||"A").charAt(0).toUpperCase();
+                    if (dot) av.appendChild(dot);
+                }
+                const lastSeen = parseInt(localStorage.getItem("adminLastSeen_"+adminId)||"0");
+                const isOnline = (Date.now()-lastSeen) < 15*60*1000 && lastSeen > 0;
+                if (dot) dot.style.background = isOnline ? "#10b981" : "#94a3b8";
+                if (sub) sub.textContent = isOnline ? "🟢 Online" : "⚫ Offline";
+            }
+        } catch(e) {}
+
+        await loadMsgs(true);
+        _poll = setInterval(() => loadMsgs(false), 6000);
+
+        // Focus input
+        const inp = document.getElementById("chatInput");
+        if (inp) inp.focus();
+    }
+
+    async function loadMsgs(scroll) {
+        if (!_otherId) return;
+        try {
+            const res = await fetch(API_BASE_URL + "/chat/conversation/" + _otherId, { headers: getAuthHeaders() });
+            if (!res.ok) return;
+            const msgs = await res.json();
+            renderMsgs(msgs, scroll);
+        } catch(e) {}
+    }
+
+    function renderMsgs(msgs, scroll) {
+        const body = document.getElementById("chatBody");
+        if (!body) return;
+        if (!msgs || !msgs.length) {
+            body.innerHTML = `<div class="chat-empty">
+                <div class="empty-icon">👋</div>
+                <div class="empty-title">Start the conversation</div>
+                <div>No messages yet — say hello!</div>
+            </div>`;
+            return;
+        }
+        // Store messages in a map so onclick can look them up by ID —
+        // avoids breaking onclick="" attributes when content has quotes/apostrophes
+        window._chatMsgs = {};
+        msgs.forEach(m => { window._chatMsgs[m.id] = m; });
+
+        let html = "", lastDate = "";
+        msgs.forEach(m => {
+            const isMine = m.senderId === _myId;
+            const d  = new Date(m.createdAt);
+            const ds = d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+            const ts = d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+            if (ds !== lastDate) {
+                html += `<div class="date-div">${ds}</div>`;
+                lastDate = ds;
+            }
+            const txt = m.deleted
+                ? '<span class="msg-del">🗑 This message was deleted</span>'
+                : esc(m.editedContent || m.content);
+            const editTag = (!m.deleted && m.editedContent) ? '<div class="msg-edit-tag">✏️ edited</div>' : "";
+            const actions = (isMine && !m.deleted)
+                ? `<div class="msg-actions">
+                      <button class="act-btn" onclick="openEditById(${m.id})">✏️ Edit</button>
+                      <button class="act-btn act-del" onclick="delMsg(${m.id})">🗑</button>
+                   </div>` : "";
+            const initials = isMine
+                ? (_myName||"A").charAt(0).toUpperCase()
+                : (document.getElementById("chatHdrName").textContent||"A").charAt(0).toUpperCase();
+
+            html += `<div class="msg-row ${isMine?'mine':'theirs'}">
+                ${!isMine ? `<div class="msg-av-sm">${initials}</div>` : ''}
+                <div class="msg-bub">
+                    <div>${txt}</div>
+                    ${editTag}
+                    <span class="msg-time">${ts}</span>
+                    ${actions}
+                </div>
+            </div>`;
+        });
+
+        const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+        body.innerHTML = html;
+        if (scroll || atBottom) body.scrollTop = body.scrollHeight;
+    }
+
+    async function sendMsg() {
+        const inp = document.getElementById("chatInput");
+        const txt = inp ? inp.value.trim() : "";
+        if (!txt || !_otherId) return;
+        inp.value = ""; inp.style.height = "44px";
+        try {
+            await fetch(API_BASE_URL + "/chat/send", {
+                method: "POST", headers: getAuthHeaders(),
+                body: JSON.stringify({ toAdminId: _otherId, content: txt })
+            });
+            await loadMsgs(true);
+        } catch(e) { showToast("Failed to send message", "error"); }
+    }
+
+    function handleChatKey(e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+    }
+    function autoResize(el) {
+        el.style.height = "44px";
+        el.style.height = Math.min(el.scrollHeight, 120) + "px";
+    }
+
+    // Safe wrapper — reads the message from the JS map instead of
+    // passing raw content through the onclick="" HTML attribute
+    function openEditById(id) {
+        const m = window._chatMsgs && window._chatMsgs[id];
+        if (!m) return;
+        openEdit(id, m.editedContent || m.content);
+    }
+
+    function openEdit(id, content) {
+        _editId = id;
+        const inp = document.getElementById("editInput");
+        if (inp) inp.value = content;
+        document.getElementById("editModal").classList.add("open");
+        if (inp) inp.focus();
+    }
+    function closeEdit() {
+        _editId = null;
+        document.getElementById("editModal").classList.remove("open");
+    }
+    async function submitEdit() {
+        if (!_editId) return;
+        const content = document.getElementById("editInput").value.trim();
+        if (!content) return;
+        try {
+            await fetch(API_BASE_URL + "/chat/" + _editId + "/edit", {
+                method: "PATCH", headers: getAuthHeaders(),
+                body: JSON.stringify({ content })
+            });
+            closeEdit();
+            await loadMsgs(false);
+        } catch(e) { showToast("Edit failed", "error"); }
+    }
+    async function delMsg(id) {
+        try {
+            await fetch(API_BASE_URL + "/chat/" + id, {
+                method: "DELETE", headers: getAuthHeaders()
+            });
+            await loadMsgs(false);
+        } catch(e) { showToast("Delete failed", "error"); }
+    }
+
+    function esc(str) {
+        if (!str) return "";
+        return str.replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                  .replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+    }
+
+    // Close edit modal on backdrop click
+    document.getElementById("editModal").addEventListener("click", function(e) {
+        if (e.target === this) closeEdit();
+    });
+    </script>
+    <script>(function(){var u=localStorage.getItem("currentUserId");if(u&&localStorage.getItem("role")==="ADMIN")localStorage.setItem("adminLastSeen_"+u,Date.now().toString());})();</script>
+</body>
+</html>

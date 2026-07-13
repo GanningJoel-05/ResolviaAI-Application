@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Submitted - ResolviaAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .success-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 60% 0%, rgba(79,70,229,0.12) 0%, transparent 60%),
+                        radial-gradient(ellipse at 20% 100%, rgba(99,102,241,0.08) 0%, transparent 50%);
+            padding: 2rem 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Decorative blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            pointer-events: none;
+        }
+        .blob-1 { width: 420px; height: 420px; background: #4f46e5; top: -120px; right: -80px; }
+        .blob-2 { width: 300px; height: 300px; background: #10b981; bottom: -80px; left: -60px; }
+        .blob-3 { width: 200px; height: 200px; background: #6366f1; top: 50%; left: 55%; }
+
+        /* Floating stat cards in background */
+        .bg-stats {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-stat-card {
+            position: absolute;
+            background: var(--surface, #fff);
+            border: 1px solid rgba(79,70,229,0.15);
+            border-radius: 12px;
+            padding: 0.9rem 1.25rem;
+            font-size: 0.78rem;
+            color: var(--text-muted, #6b7280);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            opacity: 0.7;
+            animation: floatCard 6s ease-in-out infinite;
+        }
+        .bg-stat-card .stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #4f46e5;
+            display: block;
+            line-height: 1;
+            margin-top: 2px;
+        }
+        .bg-stat-card.c1 { top: 8%; left: 4%;  animation-delay: 0s;   }
+        .bg-stat-card.c2 { top: 20%; right: 3%; animation-delay: 1.5s; }
+        .bg-stat-card.c3 { bottom: 15%; left: 5%; animation-delay: 3s; }
+        .bg-stat-card.c4 { bottom: 22%; right: 4%; animation-delay: 4.5s; }
+        @keyframes floatCard {
+            0%,100% { transform: translateY(0px); }
+            50%      { transform: translateY(-10px); }
+        }
+        @media (max-width: 640px) { .bg-stat-card { display: none; } }
+
+        /* Main card */
+        .success-card {
+            position: relative;
+            z-index: 10;
+            background: var(--surface, #fff);
+            border: 1px solid rgba(79,70,229,0.15);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 80px rgba(79,70,229,0.12), 0 4px 16px rgba(0,0,0,0.06);
+            animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        @keyframes cardIn {
+            from { opacity:0; transform: translateY(30px) scale(0.97); }
+            to   { opacity:1; transform: translateY(0) scale(1); }
+        }
+        [data-theme="dark"] .success-card {
+            background: #1e293b;
+            border-color: rgba(99,102,241,0.25);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+        }
+
+        /* Animated check */
+        .check-circle {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.75rem;
+            box-shadow: 0 8px 30px rgba(16,185,129,0.35);
+            animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+        }
+        @keyframes popIn {
+            from { transform: scale(0); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        .success-title {
+            font-size: 1.75rem; font-weight: 800;
+            color: var(--text-main, #111827);
+            letter-spacing: -0.03em; margin-bottom: 0.6rem;
+        }
+        [data-theme="dark"] .success-title { color: #f1f5f9; }
+
+        .success-sub {
+            font-size: 0.95rem; color: var(--text-muted, #6b7280);
+            line-height: 1.65; margin-bottom: 2rem;
+        }
+
+        /* Step pills */
+        .steps-row {
+            display: flex; gap: 0; justify-content: center;
+            margin-bottom: 2rem; position: relative;
+        }
+        .steps-row::before {
+            content: "";
+            position: absolute; top: 18px; left: 15%; right: 15%;
+            height: 2px; background: linear-gradient(90deg, #10b981, #4f46e5, #10b981);
+        }
+        .step-pill {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 0.4rem; flex: 1; position: relative; z-index: 1;
+        }
+        .step-dot {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .step-dot.done { background: #10b981; color: #fff; }
+        .step-dot.active { background: linear-gradient(135deg,#4f46e5,#6366f1); color: #fff; }
+        .step-dot.pending { background: #e5e7eb; color: #9ca3af; }
+        [data-theme="dark"] .step-dot.pending { background: #334155; color: #64748b; }
+        .step-lbl { font-size: 0.67rem; font-weight: 600; color: var(--text-muted, #6b7280); text-align: center; }
+
+        /* Info box */
+        .info-box {
+            background: linear-gradient(135deg, rgba(79,70,229,0.07), rgba(99,102,241,0.04));
+            border: 1px solid rgba(79,70,229,0.18);
+            border-radius: 12px; padding: 1rem 1.25rem;
+            font-size: 0.85rem; color: #4338ca; line-height: 1.6;
+            margin-bottom: 1.75rem; text-align: left;
+        }
+        [data-theme="dark"] .info-box { background: rgba(79,70,229,0.12); color: #a5b4fc; border-color: rgba(99,102,241,0.3); }
+
+        /* Ticket ID badge */
+        .ticket-id-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: #f5f3ff; border: 1px solid #ddd6fe;
+            border-radius: 8px; padding: 0.45rem 1rem;
+            font-size: 0.82rem; font-weight: 700; color: #5b21b6;
+            margin-bottom: 1.75rem; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .ticket-id-badge:hover { background: #ede9fe; }
+        [data-theme="dark"] .ticket-id-badge { background: #312e81; border-color: #4c1d95; color: #c4b5fd; }
+
+        /* Buttons */
+        .btn-success-primary {
+            display: block; width: 100%; padding: 0.95rem;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #fff; border-radius: 12px; font-weight: 700;
+            font-size: 1rem; text-decoration: none; text-align: center;
+            box-shadow: 0 4px 18px rgba(79,70,229,0.35);
+            transition: all 0.2s; margin-bottom: 0.75rem;
+        }
+        .btn-success-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.4); color:#fff; }
+        .btn-success-secondary {
+            display: block; width: 100%; padding: 0.85rem;
+            background: transparent; border: 1.5px solid rgba(79,70,229,0.3);
+            color: #4f46e5; border-radius: 12px; font-weight: 600;
+            font-size: 0.95rem; text-decoration: none; text-align: center;
+            transition: all 0.2s;
+        }
+        .btn-success-secondary:hover { background: rgba(79,70,229,0.05); }
+        [data-theme="dark"] .btn-success-secondary { color: #a5b4fc; border-color: rgba(165,180,252,0.3); }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Background decorations -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="bg-stats">
+        <div class="bg-stat-card c1">
+            AI Resolution Rate<span class="stat-val">94%</span>
+        </div>
+        <div class="bg-stat-card c2">
+            Avg. Response Time<span class="stat-val">~2s</span>
+        </div>
+        <div class="bg-stat-card c3">
+            Tickets Resolved<span class="stat-val">1.2k+</span>
+        </div>
+        <div class="bg-stat-card c4">
+            Satisfaction Score<span class="stat-val">4.8★</span>
+        </div>
+    </div>
+
+    <div class="success-page">
+        <div class="success-card">
+
+            <!-- Animated check -->
+            <div class="check-circle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"
+                    fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+
+            <h2 class="success-title">Ticket Submitted!</h2>
+            <p class="success-sub">
+                Your support request has been received and our AI is analyzing it right now.
+                Most tickets are resolved <strong>instantly</strong> — check your dashboard for the result.
+            </p>
+
+            <!-- Ticket number badge -->
+            <div class="ticket-id-badge" id="ticketBadge" style="display:none;"
+                 onclick="copyTicketId()" title="Click to copy">
+                🎫 <span id="ticketIdText">SR-XXXXXXXX</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </div>
+
+            <!-- Progress steps -->
+            <div class="steps-row">
+                <div class="step-pill">
+                    <div class="step-dot done">✓</div>
+                    <span class="step-lbl">Ticket<br>Created</span>
+                </div>
+                <div class="step-pill">
+                    <div class="step-dot active">🤖</div>
+                    <span class="step-lbl">AI<br>Analyzing</span>
+                </div>
+                <div class="step-pill">
+                    <div class="step-dot pending">3</div>
+                    <span class="step-lbl">Solution<br>Ready</span>
+                </div>
+            </div>
+
+            <!-- Info box -->
+            <div class="info-box">
+                💡 <strong>What happens next?</strong><br>
+                If our AI resolves your ticket, you'll see the solution instantly in your dashboard.
+                Complex issues are escalated to an admin for manual review.
+                You'll receive an email confirmation either way.
+            </div>
+
+            <!-- CTA buttons -->
+            <a href="dashboard.html" class="btn-success-primary">
+                Go to Dashboard →
+            </a>
+            <a href="create-ticket.html" class="btn-success-secondary">
+                Submit Another Ticket
+            </a>
+
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script src="theme.js"></script>
+    <script>
+        // Try to show the ticket number if stored
+        var tid = localStorage.getItem("lastTicketNumber");
+        if (tid) {
+            var badge = document.getElementById("ticketBadge");
+            var label = document.getElementById("ticketIdText");
+            if (badge && label) { label.textContent = tid; badge.style.display = "inline-flex"; }
+        }
+        function copyTicketId() {
+            var txt = document.getElementById("ticketIdText").textContent;
+            navigator.clipboard.writeText(txt).then(function() {
+                showToast("Ticket ID copied!", "success");
+            });
+        }
+    </script>
+</body>
+</html>

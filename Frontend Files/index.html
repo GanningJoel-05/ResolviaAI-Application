@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResolviaAI - AI-Powered IT Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Dancing+Script:wght@700;800&family=Outfit:wght@600;700;800&family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --indigo:    #4f46e5;
+      --indigo-dk: #3730a3;
+      --indigo-lt: #818cf8;
+      --sky:       #0ea5e9;
+      --emerald:   #10b981;
+      --amber:     #f59e0b;
+      --rose:      #ef4444;
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --white:     #ffffff;
+      --font-display: 'Inter', sans-serif;
+      --font-body:    'Inter', sans-serif;
+      --font-names: 'Dancing Script', cursive;
+      --font-roles: 'Outfit', sans-serif;
+      --font-bio: 'Raleway', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--slate-950);
+      color: var(--white);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── Ambient glow blobs ── */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); pointer-events: none; z-index: 0;
+    }
+    .blob-1 { width:600px; height:600px; background:rgba(79,70,229,0.18); top:-200px; left:-100px; }
+    .blob-2 { width:500px; height:500px; background:rgba(14,165,233,0.12); bottom:-100px; right:-100px; }
+    .blob-3 { width:400px; height:400px; background:rgba(16,185,129,0.08); top:50%; left:50%; transform:translate(-50%,-50%); }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed; top:0; left:0; right:0; z-index:1000;
+      display: flex; align-items:center; justify-content:space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2.5rem);
+      background: rgba(2,6,23,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.3s;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em;
+      color: var(--white);
+    }
+    .nav-logo span {
+      background: linear-gradient(135deg, var(--indigo-lt), var(--sky));
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; justify-content:flex-end; }
+    .btn-nav-login {
+      padding: 0.65rem 1rem; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85); font-size:0.9rem; font-weight:500;
+      transition: all 0.2s; font-family: var(--font-body);
+      cursor: pointer; background: transparent;
+    }
+    .btn-nav-login:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+    .btn-nav-register {
+      padding: 0.65rem 1rem; border-radius: 999px;
+      background: var(--indigo); color: var(--white);
+      font-size:0.9rem; font-weight:600; font-family: var(--font-body);
+      transition: all 0.2s; cursor: pointer; border: none;
+    }
+    .btn-nav-register:hover { background: var(--indigo-dk); transform: translateY(-1px); }
+
+    /* ── Section wrapper ── */
+    .section { position:relative; z-index:1; max-width: 1600px; width: 100%; margin: 0 auto; }
+
+    /* ════════════════════════════════════
+       HERO SECTION
+    ════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding: 7.5rem clamp(1.5rem, 4vw, 3rem) 3.5rem;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items:center; gap:0.5rem;
+      background: rgba(79,70,229,0.15);
+      border: 1px solid rgba(79,70,229,0.35);
+      padding: 0.4rem 1rem; border-radius:99px;
+      font-size:0.8rem; font-weight:600; color: var(--indigo-lt);
+      letter-spacing:0.04em; text-transform:uppercase;
+      margin-bottom: 1.75rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge-dot {
+      width:6px; height:6px; border-radius:50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.6; transform:scale(1.4); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 .line-2 {
+      background: linear-gradient(135deg, var(--indigo-lt) 0%, var(--sky) 50%, var(--emerald) 100%);
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: block;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--slate-400); line-height: 1.75;
+      max-width: 640px; margin: 0 auto 2.5rem;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap:1rem; flex-wrap:wrap; justify-content:center;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-hero-primary {
+      padding: 0.95rem 1.8rem; border-radius:999px;
+      background: linear-gradient(135deg, var(--indigo), var(--sky));
+      color: var(--white); font-size:1rem; font-weight:600;
+      font-family: var(--font-body); cursor:pointer; border:none;
+      box-shadow: 0 0 30px rgba(79,70,229,0.4);
+      transition: all 0.25s; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;
+    }
+    .btn-hero-primary:hover { transform:translateY(-2px); box-shadow:0 0 50px rgba(79,70,229,0.5); }
+    .btn-hero-secondary {
+      padding: 0.95rem 1.8rem; border-radius:999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85); font-size:1rem; font-weight:500;
+      font-family: var(--font-body); cursor:pointer;
+      transition: all 0.25s; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,0.1); color:var(--white); transform:translateY(-2px); }
+
+    /* Dashboard mockup */
+    .hero-mockup {
+      width: 100%; max-width: 1080px;
+      background: rgba(30,41,59,0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 32px 70px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.05);
+      animation: fadeUp 0.8s 0.4s ease both;
+      backdrop-filter: blur(10px);
+    }
+    .mockup-bar {
+      background: rgba(15,23,42,0.9);
+      padding: 0.75rem 1.25rem;
+      display: flex; align-items:center; gap:0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .mockup-dot { width:11px; height:11px; border-radius:50%; }
+    .mockup-url {
+      flex:1; background:rgba(255,255,255,0.06); border-radius:6px;
+      padding:0.3rem 0.85rem; font-size:0.75rem; color:var(--slate-400);
+      margin: 0 1rem; text-align:center;
+    }
+    .mockup-body { padding:1.5rem; }
+    .mockup-row {
+      display: grid; grid-template-columns: repeat(3, minmax(250px, 1fr));
+      gap: 1rem; margin-bottom:1.25rem;
+    }
+    .mockup-card {
+      background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:10px; padding:1rem;
+    }
+    .mockup-card-label { font-size:0.7rem; color:var(--slate-400); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.4rem; }
+    .mockup-card-num { font-family:var(--font-display); font-size:1.8rem; font-weight:700; }
+    .mockup-ticket {
+      background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+      border-radius:8px; padding:0.75rem 1rem;
+      display:flex; align-items:center; gap:1rem; margin-bottom:0.5rem;
+      flex-wrap: wrap;
+    }
+    .mockup-ticket-id { font-size:0.72rem; color:var(--indigo-lt); font-weight:600; min-width:90px; }
+    .mockup-ticket-title { font-size:0.82rem; flex:1; color:rgba(255,255,255,0.8); }
+    .mockup-badge {
+      padding:3px 10px; border-radius:99px; font-size:0.68rem; font-weight:700;
+      white-space:nowrap;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ════════════════════════════════════
+       STATS BAR
+    ════════════════════════════════════ */
+    .stats-bar {
+      padding: 3.5rem clamp(1.5rem, 4vw, 3rem);
+      background: rgba(30,41,59,0.4);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .stats-inner {
+      max-width: 1200px; margin:0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem; text-align:center;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.4rem; font-weight:800;
+      background: linear-gradient(135deg, var(--white), var(--indigo-lt));
+      background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      line-height:1;
+      margin-bottom: 0.35rem;
+    }
+    .stat-label { font-size:0.85rem; color:var(--slate-400); font-weight:500; }
+
+    /* ════════════════════════════════════
+       HOW IT WORKS
+    ════════════════════════════════════ */
+    .how-section {
+      padding: 6rem 5%;
+    }
+    .section-eyebrow {
+      text-align:center; font-size:0.78rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.1em;
+      color: var(--indigo-lt); margin-bottom:0.75rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight:800; text-align:center; letter-spacing:-0.03em;
+      margin-bottom:0.9rem;
+    }
+    .section-sub {
+      text-align:center; color:var(--slate-400);
+      font-size:clamp(1rem, 1.4vw, 1.08rem); max-width:680px; margin:0 auto 4rem; line-height:1.75;
+    }
+
+    .steps-grid {
+      max-width: 1200px; margin:0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 16px; overflow:hidden;
+    }
+    .step-card {
+      background: rgba(15,23,42,0.9);
+      padding: 2.5rem 1.6rem;
+      position:relative;
+      transition: transform 0.25s ease, background 0.3s;
+    }
+    .step-card:hover { background: rgba(30,41,59,0.95); transform: translateY(-2px); }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 3.5rem; font-weight:800;
+      color: rgba(255,255,255,0.05);
+      position:absolute; top:1.5rem; right:1.5rem;
+      line-height:1;
+    }
+    .step-icon {
+      width:48px; height:48px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; margin-bottom:1.25rem;
+    }
+    .step-title {
+      font-family:var(--font-display); font-size:1.15rem; font-weight:700;
+      margin-bottom:0.7rem;
+    }
+    .step-desc { font-size:0.95rem; color:var(--slate-400); line-height:1.7; }
+
+    /* ════════════════════════════════════
+       FEATURES GRID
+    ════════════════════════════════════ */
+    .features-section { padding: 6rem clamp(1.5rem, 4vw, 3rem); }
+
+    .features-grid {
+      max-width: 1100px; margin:0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 1.75rem;
+      transition: all 0.3s; position:relative; overflow:hidden;
+      min-height: 100%;
+    }
+    .feature-card::before {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(135deg, transparent 60%, rgba(79,70,229,0.07));
+      pointer-events:none;
+    }
+    .feature-card:hover {
+      border-color: rgba(79,70,229,0.4);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(79,70,229,0.2);
+    }
+    .feature-icon {
+      font-size:1.6rem; margin-bottom:1rem;
+      display:block;
+    }
+    .feature-title {
+      font-family:var(--font-display); font-size:1.1rem; font-weight:700;
+      margin-bottom:0.6rem;
+    }
+    .feature-desc { font-size:0.95rem; color:var(--slate-400); line-height:1.75; }
+
+    /* ════════════════════════════════════
+       RESOLUTION TYPES
+    ════════════════════════════════════ */
+    .resolution-section { padding: 6rem clamp(1.5rem, 4vw, 3rem); }
+
+    .resolution-grid {
+      max-width: 1300px; margin:0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+    .res-card {
+      border-radius:16px; padding:2rem;
+      text-align:center;
+      transition: transform 0.3s;
+    }
+    .res-card:hover { transform:translateY(-4px); }
+    .res-card-ai  { background:linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); border:1px solid rgba(16,185,129,0.3); }
+    .res-card-mix { background:linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05)); border:1px solid rgba(245,158,11,0.3); }
+    .res-card-man { background:linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05)); border:1px solid rgba(99,102,241,0.3); }
+    .res-card-nt  { background:linear-gradient(135deg, rgba(239,68,68,0.13), rgba(239,68,68,0.05)); border:1px solid rgba(239,68,68,0.3); }
+
+    .res-icon { font-size:2.5rem; margin-bottom:1rem; display:block; }
+    .res-title {
+      font-family:var(--font-display); font-size:1.2rem; font-weight:700;
+      margin-bottom:0.6rem;
+    }
+    .res-badge {
+      display:inline-block; padding:3px 12px; border-radius:99px;
+      font-size:0.72rem; font-weight:700; letter-spacing:0.04em;
+      text-transform:uppercase; margin-bottom:1rem;
+    }
+    .res-desc { font-size:0.84rem; line-height:1.6; }
+    .res-card-ai  .res-desc { color:rgba(110,231,183,0.8); }
+    .res-card-mix .res-desc { color:rgba(253,230,138,0.8); }
+    .res-card-man .res-desc { color:rgba(199,210,254,0.8); }
+    .res-card-nt  .res-desc { color:rgba(252,165,165,0.8); }
+
+    /* ════════════════════════════════════
+       TEAM SECTION
+    ════════════════════════════════════ */
+    .team-section { padding: 5.5rem clamp(1.5rem, 4vw, 3rem); }
+    .team-grid {
+      max-width: 1200px; width: min(100%, 1200px); margin: 0 auto 2.5rem;
+      display: grid; gap: 2rem;
+    }
+    .team-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(260px, 300px) 1fr;
+      grid-template-areas: "photo info";
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      /* transition controlled by animation CSS below */
+    }
+    .team-card::before { display:none; }
+    .team-card.lead {
+      grid-template-columns: minmax(260px, 320px) 1fr;
+    }
+    .team-card.assistant {
+      grid-template-columns: minmax(260px, 320px) 1fr;
+    }
+    .team-card:hover .team-photo {
+      transform: scale(1.03);
+    }
+    .team-card.lead:hover .team-photo {
+      box-shadow: 0 0 40px rgba(79,70,229,0.4), 0 30px 60px rgba(0,0,0,0.3);
+    }
+    .team-card.assistant:hover .team-photo {
+      box-shadow: 0 0 40px rgba(14,165,233,0.4), 0 30px 60px rgba(0,0,0,0.3);
+    }
+    .team-card:not(.lead):not(.assistant):hover .team-photo {
+      box-shadow: 0 0 35px rgba(129,140,248,0.35), 0 25px 50px rgba(0,0,0,0.3);
+    }
+    .team-card:hover {
+      /* translateY on hover is handled by animation CSS */
+    }
+    .team-card.reverse {
+      grid-template-areas: "info photo";
+      /* reduce the photo column slightly so the content sits closer */
+      grid-template-columns: 1fr minmax(220px, 300px);
+      /* tighten the column gap for reversed layout */
+      gap: 1rem;
+    }
+    .team-card.reverse.lead { grid-template-columns: 1fr minmax(240px, 320px); }
+    .team-card.reverse .team-photo { justify-self:end; }
+    .team-card.reverse .team-body {
+      /* keep original (left) alignment but bring the text nearer the photo */
+      align-items: flex-start;
+      text-align: left;
+      padding-left: 0.6rem;
+      padding-right: 0.8rem;
+    }
+    .team-photo {
+      grid-area: photo;
+      width: 100%;
+      height: 320px;
+      border-radius: 24px;
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, rgba(79,70,229,0.35), rgba(14,165,233,0.18));
+      box-shadow: 0 16px 36px rgba(0,0,0,0.16);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.3s ease;
+      /* ensure the photo itself is centered within the grid cell */
+      align-self: center;
+    }
+    .team-card.lead .team-photo {
+      height: 340px;
+      box-shadow: 0 24px 56px rgba(79,70,229,0.28), inset 0 1px 0 rgba(255,255,255,0.1);
+      border: 1px solid rgba(129,140,248,0.3);
+    }
+    .team-card.assistant .team-photo {
+      height: 320px;
+      box-shadow: 0 22px 52px rgba(14,165,233,0.24), inset 0 1px 0 rgba(255,255,255,0.1);
+      border: 1px solid rgba(14,165,233,0.3);
+    }
+    .team-body {
+      grid-area: info;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.7rem;
+    }
+    .team-label {
+      display: inline-flex;
+      align-items:center;
+      gap:0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size:0.84rem;
+      font-weight:800;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.98);
+      width: fit-content;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .team-card.lead .team-label {
+      background: linear-gradient(135deg, rgba(79,70,229,0.22), rgba(79,70,229,0.12));
+      border-color: rgba(79,70,229,0.35);
+      color: var(--white);
+    }
+    .team-card.assistant .team-label {
+      background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(14,165,233,0.1));
+      border-color: rgba(14,165,233,0.32);
+      color: var(--white);
+    }
+    .team-name {
+      font-family: var(--font-names); font-size: 1.95rem; font-weight: 800;
+      margin-bottom: 0.1rem;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, var(--white) 0%, var(--sky) 80%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .team-card.lead .team-name,
+    .team-card.assistant .team-name,
+    .team-card.reverse .team-name {
+      font-size: 1.95rem;
+      background: linear-gradient(135deg, var(--white) 0%, var(--sky) 80%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .team-role {
+      font-family: var(--font-roles); font-size: 1rem; font-weight: 700; color: var(--indigo-lt);
+      margin-bottom: 0;
+      letter-spacing: 0.015em;
+      text-transform: capitalize;
+    }
+    .team-bio {
+      /* Outfit: geometric, modern, stylish — distinct from body Inter, fully readable */
+      font-family: var(--font-roles);
+      font-size: 1.05rem;
+      color: rgba(203,213,225,0.95);
+      line-height: 1.9;
+      margin-bottom: 0;
+      max-width: 95%;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      font-style: normal;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .team-links {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      margin-top: 0.45rem;
+    }
+    .team-link {
+      color: rgba(255,255,255,0.92);
+      font-size: 0.95rem; font-weight: 600;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-decoration: underline;
+      opacity: 0.95;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    .team-link:hover {
+      opacity: 1;
+      color: var(--white);
+    }
+    .team-support {
+      max-width: 980px; margin: 0 auto;
+      padding: 1.5rem 1.6rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(79,70,229,0.18), rgba(14,165,233,0.12));
+      border: 1px solid rgba(129,140,248,0.2);
+      text-align: center;
+    }
+    .team-support .support-label {
+      display: inline-block; margin-bottom: 0.5rem;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--indigo-lt);
+    }
+    .team-support .support-email {
+      display: inline-block; margin-bottom: 0.55rem;
+      color: var(--white); font-weight: 600; font-size: 1rem;
+    }
+    .team-support .company-link {
+      display: inline-flex; align-items:center; justify-content:center;
+      padding: 0.68rem 1rem; border-radius: 999px;
+      background: var(--white); color: var(--slate-900); font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+    .team-support .company-link:hover { transform: translateY(-1px); }
+
+    /* ════════════════════════════════════
+       CTA SECTION
+    ════════════════════════════════════ */
+    .cta-section {
+      padding: 6rem 5%;
+    }
+    .cta-inner {
+      max-width: 700px; margin:0 auto;
+      background: linear-gradient(135deg, rgba(79,70,229,0.2) 0%, rgba(14,165,233,0.1) 100%);
+      border: 1px solid rgba(79,70,229,0.3);
+      border-radius: 24px;
+      padding: 4rem 3rem;
+      text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .cta-inner::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(circle at 50% 0%, rgba(79,70,229,0.15), transparent 70%);
+    }
+    .cta-title {
+      font-family:var(--font-display);
+      font-size: clamp(1.8rem,4vw,2.6rem);
+      font-weight:800; letter-spacing:-0.03em;
+      margin-bottom:1rem; position:relative;
+    }
+    .cta-sub {
+      color:var(--slate-400); font-size:1rem; line-height:1.6;
+      max-width:420px; margin:0 auto 2rem; position:relative;
+    }
+    .cta-actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; position:relative; }
+
+    /* ════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════ */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 2.5rem clamp(1.5rem, 4vw, 3rem);
+      display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:1rem;
+      position:relative; z-index:1;
+    }
+    .footer-logo {
+      font-family:var(--font-display); font-size:1.15rem; font-weight:800;
+      letter-spacing:-0.03em;
+    }
+    .footer-logo span {
+      background:linear-gradient(135deg,var(--indigo-lt),var(--sky));
+      background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .footer-center { font-size:0.9rem; color:var(--slate-400); text-align:center; }
+    .footer-right { display:flex; gap:1.5rem; }
+    .footer-link { font-size:0.9rem; color:var(--slate-400); transition:color 0.2s; }
+    .footer-link:hover { color:var(--white); }
+
+    /* ── Responsive ── */
+    @media (max-width:900px) {
+      .navbar { padding: 0.95rem 1rem; }
+      .hero { padding-top: 7rem; }
+      .hero-actions { flex-direction:column; align-items:stretch; }
+      .btn-hero-primary, .btn-hero-secondary { width: min(100%, 280px); margin: 0 auto; }
+      .mockup-row { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns:repeat(2,1fr); }
+      .team-card, .team-card.reverse, .team-card.lead, .team-card.assistant, .team-card.reverse.lead { grid-template-columns: 1fr !important; grid-template-areas: \"photo\" \"info\" !important; }
+      .team-photo { height: 280px !important; }
+      .team-card.lead .team-photo { height: 300px !important; }
+      footer { flex-direction:column; text-align:center; }
+    }
+    @media (max-width:640px) {
+      .nav-logo { font-size: 1.1rem; }
+      .nav-links { width:100%; justify-content:flex-end; }
+      .btn-nav-login, .btn-nav-register { padding:0.55rem 0.9rem; font-size:0.82rem; }
+      .hero h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
+      .hero-sub { font-size: 0.96rem; }
+      .btn-hero-primary, .btn-hero-secondary { width:100%; }
+      .mockup-url { display:none; }
+      .mockup-ticket { padding:0.7rem 0.85rem; }
+      .mockup-ticket-id { width:100%; }
+      .stats-inner { grid-template-columns:1fr; }
+      .steps-grid, .features-grid, .resolution-grid { grid-template-columns:1fr; }
+      .features-grid { max-width:100%; }
+      .section-title { font-size: clamp(1.5rem, 8vw, 2.15rem); }
+      .team-card { padding: 1.5rem 0; }
+      .team-photo { height: 240px !important; }
+      .team-card.lead .team-photo { height: 260px !important; }
+      .team-body { padding: 0.5rem; gap: 0.5rem; }
+      .team-name { font-size: 1.6rem !important; }
+      .cta-inner { padding: 2.5rem 1.2rem; }
+    }
+
+    /* ════════════════════════════════════
+       TEAM SECTION ANIMATIONS
+    ════════════════════════════════════ */
+
+    /* Scroll-reveal: cards start hidden, JS adds .visible */
+    .team-card {
+      opacity: 0;
+      transform: translateY(48px);
+      transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    }
+    .team-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Stagger each card */
+    .team-card:nth-child(1) { transition-delay: 0s; }
+    .team-card:nth-child(2) { transition-delay: 0.15s; }
+    .team-card:nth-child(3) { transition-delay: 0.28s; }
+    .team-card:nth-child(4) { transition-delay: 0.40s; }
+
+    /* Bio paragraphs: fade in one by one after card appears */
+    .team-bio {
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .team-card.visible .team-bio:nth-of-type(1) { opacity:1; transform:none; transition-delay:0.35s; }
+    .team-card.visible .team-bio:nth-of-type(2) { opacity:1; transform:none; transition-delay:0.50s; }
+    .team-card.visible .team-bio:nth-of-type(3) { opacity:1; transform:none; transition-delay:0.65s; }
+
+    /* Photo: ambient glow pulse on hover */
+    .team-photo {
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.4s ease,
+                  filter 0.4s ease;
+    }
+    .team-card:hover .team-photo {
+      filter: brightness(1.08) saturate(1.1);
+    }
+
+    /* Animated underline on name — scoped to text width only */
+    .team-name {
+      position: relative;
+      display: inline-block;
+      max-width: fit-content;   /* underline never exceeds the text itself */
+    }
+    .team-name::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--indigo), var(--sky));
+      border-radius: 2px;
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .team-card:hover .team-name::after { width: 100%; }
+
+    /* Role label: slide in from left when visible */
+    .team-label {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
+    }
+    .team-card.visible .team-label { opacity:1; transform:none; }
+
+    /* team-role: fade in */
+    .team-role {
+      opacity: 0;
+      transition: opacity 0.5s ease 0.28s;
+    }
+    .team-card.visible .team-role { opacity:1; }
+
+    /* team-links: fade in last */
+    .team-links {
+      opacity: 0;
+      transition: opacity 0.5s ease 0.75s;
+    }
+    .team-card.visible .team-links { opacity:1; }
+
+    /* Resolution cards: scroll reveal */
+    .res-card {
+      opacity: 0;
+      transform: translateY(30px) scale(0.97);
+      transition: opacity 0.55s ease, transform 0.55s ease,
+                  box-shadow 0.3s ease;
+    }
+    .res-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .res-card:nth-child(1) { transition-delay: 0s; }
+    .res-card:nth-child(2) { transition-delay: 0.1s; }
+    .res-card:nth-child(3) { transition-delay: 0.2s; }
+    .res-card:nth-child(4) { transition-delay: 0.3s; }
+
+    .res-card:hover {
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    }
+    .res-card-ai:hover  { box-shadow: 0 16px 40px rgba(16,185,129,0.2); }
+    .res-card-mix:hover { box-shadow: 0 16px 40px rgba(245,158,11,0.2); }
+    .res-card-man:hover { box-shadow: 0 16px 40px rgba(99,102,241,0.2); }
+    .res-card-nt:hover  { box-shadow: 0 16px 40px rgba(239,68,68,0.2); }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .team-card, .team-bio, .team-label, .team-role,
+      .team-links, .res-card {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ════════════════════════════════════
+       PARTICLE CONSTELLATION + CURSOR
+    ════════════════════════════════════ */
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    /* Everything above the canvas */
+    .navbar, section, footer {
+      position: relative;
+      z-index: 1;
+    }
+    /* Custom cursor */
+    body { cursor: none; }
+    #customCursor {
+      position: fixed;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(14,165,233,0.85);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, opacity 0.2s ease,
+                  width 0.2s ease, height 0.2s ease,
+                  background 0.2s ease;
+      mix-blend-mode: screen;
+    }
+    #customCursorDot {
+      position: fixed;
+      width: 4px; height: 4px;
+      background: rgba(14,165,233,1);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.04s ease;
+    }
+    body:has(a:hover) #customCursor,
+    body:has(button:hover) #customCursor {
+      width: 32px; height: 32px;
+      background: rgba(14,165,233,0.12);
+      border-color: rgba(14,165,233,0.6);
+    }
+    @media (hover: none) {
+      body { cursor: auto; }
+      #customCursor, #customCursorDot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particle constellation canvas (fixed, behind everything) -->
+  <canvas id="starCanvas"></canvas>
+  <!-- Custom cursor rings -->
+  <div id="customCursor"></div>
+  <div id="customCursorDot"></div>
+
+  <!-- Ambient blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <div class="nav-logo">Resolvia<span>AI</span></div>
+    <div class="nav-links">
+      <a href="login.html"    class="btn-nav-login">Login</a>
+      <a href="register.html" class="btn-nav-register">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero section">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Powered by Gemini 2.5 Flash AI
+    </div>
+
+    <h1>
+      AI-Powered<br>
+      <span class="line-2">Ticket Management System</span>
+    </h1>
+
+    <p class="hero-sub">
+      Submit a ticket. Gemini AI classifies it, generates a step-by-step solution,
+      and resolves it — in seconds. Complex cases escalate to admins automatically.
+    </p>
+
+    <div class="hero-actions">
+      <a href="register.html" class="btn-hero-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Start for Free
+      </a>
+      <a href="login.html" class="btn-hero-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Sign In
+      </a>
+      <a href="#team-section" class="btn-hero-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Meet the Team
+      </a>
+    </div>
+
+    <!-- Mockup -->
+    <div class="hero-mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dot" style="background:#ff5f57;"></div>
+        <div class="mockup-dot" style="background:#ffbd2e;"></div>
+        <div class="mockup-dot" style="background:#28c840;"></div>
+        <div class="mockup-url">127.0.0.1:5500/admin-dashboard.html</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-row">
+          <div class="mockup-card">
+            <div class="mockup-card-label">Total Tickets</div>
+            <div class="mockup-card-num" style="color:#818cf8;">248</div>
+          </div>
+          <div class="mockup-card">
+            <div class="mockup-card-label">AI Resolved</div>
+            <div class="mockup-card-num" style="color:#10b981;">189</div>
+          </div>
+          <div class="mockup-card">
+            <div class="mockup-card-label">Needs Review</div>
+            <div class="mockup-card-num" style="color:#f59e0b;">12</div>
+          </div>
+        </div>
+        <div class="mockup-ticket">
+          <span class="mockup-ticket-id">SR-4F2A9C1B</span>
+          <span class="mockup-ticket-title">Laptop not connecting to WiFi</span>
+          <span class="mockup-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">AI Solved</span>
+        </div>
+        <div class="mockup-ticket">
+          <span class="mockup-ticket-id">SR-8E3D7B2A</span>
+          <span class="mockup-ticket-title">VS Code extensions not loading</span>
+          <span class="mockup-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">AI Solved</span>
+        </div>
+        <div class="mockup-ticket">
+          <span class="mockup-ticket-id">SR-1C9F4E5D</span>
+          <span class="mockup-ticket-title">Printer queue stuck after update</span>
+          <span class="mockup-badge" style="background:rgba(245,158,11,0.2);color:#fde68a;">Needs Review</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS BAR ── -->
+  <section class="stats-bar section">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-num">76%</div>
+        <div class="stat-label">Tickets Auto-Resolved by AI</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">&lt;3s</div>
+        <div class="stat-label">Average AI Resolution Time</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Non-Tech Tickets Filtered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Manual Triage Required</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="how-section section">
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">Three steps. Zero waiting.</h2>
+    <p class="section-sub">From ticket submission to resolution in seconds — fully automated.</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <div class="step-icon" style="background:rgba(79,70,229,0.15);">📝</div>
+        <div class="step-title">You Submit</div>
+        <div class="step-desc">Describe your IT issue. AI auto-corrects your category selection and validates it's a genuine technical problem.</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <div class="step-icon" style="background:rgba(14,165,233,0.15);">🤖</div>
+        <div class="step-title">AI Analyzes</div>
+        <div class="step-desc">Gemini scores confidence (0–100%), generates a 5-step solution, and decides: auto-resolve or escalate to admin.</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <div class="step-icon" style="background:rgba(16,185,129,0.15);">✅</div>
+        <div class="step-title">Resolved</div>
+        <div class="step-desc">High-confidence issues resolve instantly. Others go to admin with the AI draft pre-filled — making manual review fast.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES GRID ── -->
+  <section class="features-section section">
+    <div class="section-eyebrow">Features</div>
+    <h2 class="section-title">Built for real IT support</h2>
+    <p class="section-sub">Every feature designed to reduce admin workload and improve user experience.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <div class="feature-title">Instant AI Resolution</div>
+        <div class="feature-desc">Tickets with ≥75% AI confidence are resolved automatically in under 3 seconds — no human needed.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔁</span>
+        <div class="feature-title">Human-in-the-Loop</div>
+        <div class="feature-desc">Complex cases escalate to admins with the AI's draft solution pre-filled. Admins accept, edit, or override.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🎯</span>
+        <div class="feature-title">Smart Classification</div>
+        <div class="feature-desc">AI determines the correct category and priority regardless of what the user selects in the dropdown.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🚫</span>
+        <div class="feature-title">Non-Tech Detection</div>
+        <div class="feature-desc">Personal requests, medical queries, and spam are auto-rejected by AI — keeping the admin queue clean.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📊</span>
+        <div class="feature-title">Admin Analytics</div>
+        <div class="feature-desc">Real-time charts showing ticket trends, AI success rates, and category breakdowns at a glance.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔐</span>
+        <div class="feature-title">Role-Based Access</div>
+        <div class="feature-desc">JWT auth with separate USER and ADMIN roles, email domain restrictions, and admin passkey protection.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── RESOLUTION TYPES ── -->
+  <section class="resolution-section section">
+    <div class="section-eyebrow">Resolution Modes</div>
+    <h2 class="section-title">Four ways tickets get resolved</h2>
+    <p class="section-sub">The AI decides the best path for every ticket automatically.</p>
+
+    <div class="resolution-grid">
+      <div class="res-card res-card-ai">
+        <span class="res-icon">🤖</span>
+        <div class="res-title">AI Auto-Solved</div>
+        <div class="res-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">Confidence ≥ 75%</div>
+        <div class="res-desc">Gemini resolves the ticket instantly with a step-by-step solution. No admin involvement needed.</div>
+      </div>
+      <div class="res-card res-card-mix">
+        <span class="res-icon">🤝</span>
+        <div class="res-title">AI + Admin</div>
+        <div class="res-badge" style="background:rgba(245,158,11,0.2);color:#fde68a;">Confidence 50–74%</div>
+        <div class="res-desc">AI generates a draft solution. Admin reviews, edits if needed, and approves. Best of both worlds.</div>
+      </div>
+      <div class="res-card res-card-man">
+        <span class="res-icon">👤</span>
+        <div class="res-title">Admin Resolved</div>
+        <div class="res-badge" style="background:rgba(99,102,241,0.2);color:#c7d2fe;">Confidence &lt; 50%</div>
+        <div class="res-desc">Complex or vague issues handled entirely by the admin. AI flags and routes these automatically.</div>
+      </div>
+      <div class="res-card res-card-nt">
+        <span class="res-icon">🚫</span>
+        <div class="res-title">Non-Technical</div>
+        <div class="res-badge" style="background:rgba(239,68,68,0.18);color:#fca5a5;">Confidence = 0%</div>
+        <div class="res-desc">AI detects non-IT requests instantly and rejects them automatically. Repeated misuse triggers a temporary submission block.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TEAM SECTION ── -->
+  <section class="team-section section" id="team-section">
+    <div class="section-eyebrow">Developers</div>
+    <h2 class="section-title">Meet the development team</h2>
+    <p class="section-sub">The people behind ResolviaAI - building an intelligent support experience with care, creativity, and collaboration.</p>
+
+    <div class="team-grid">
+      <article class="team-card lead">
+        <img class="team-photo" src="Joel.png" alt="Portrait of Ganning Joel J">
+        <div class="team-body">
+          <div class="team-label">Team Lead</div>
+          <h3 class="team-name">GANNING JOEL J</h3>
+          <p class="team-role">Project Lead &amp; Backend Developer</p>
+          <p class="team-bio">Hi, I am <strong>Ganning Joel J</strong>, the <strong>TEAM LEAD and Backend Developer</strong> of ResolviaAI. I design the core architecture and steer the product direction with an emphasis on clarity, reliability, and strong engineering foundations.</p>
+          <p class="team-bio">On the backend I build services that process tickets, handle data securely, and keep the platform scalable and performant so users get fast, dependable responses.</p>
+          <p class="team-bio">I enjoy mentoring the team, improving developer workflows, and making pragmatic technical choices that let us ship reliable features quickly.</p>
+          <div class="team-links">
+            <a href="https://www.linkedin.com/in/ganningjoelj1609" target="_blank" rel="noopener noreferrer" class="team-link">LinkedIn</a>
+            <a href="mailto:ganningjoel169@gmail.com" class="team-link">Email</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="team-card assistant reverse">
+        <img class="team-photo" src="Arul.png" alt="Portrait of Arul Prakash S">
+        <div class="team-body">
+          <div class="team-label">Assistant Lead</div>
+          <h3 class="team-name">ARUL PRAKASH S</h3>
+          <p class="team-role">Project Assistant Lead &amp; Frontend Developer</p>
+          <p class="team-bio">Hi, I am <strong>Arul Prakash S</strong>, the <strong>Assistant Lead and Frontend Developer</strong> of ResolviaAI. I turn product goals into polished interfaces and maintain the visual system that gives the app its personality.</p>
+          <p class="team-bio">I build responsive UI components, implement interaction patterns, and optimize for accessibility so every user can interact with the AI-powered ticketing flow comfortably.</p>
+          <p class="team-bio">I iterate quickly with prototypes and user feedback to keep the experience intuitive, consistent, and visually engaging.</p>
+          <div class="team-links">
+            <a href="https://www.linkedin.com/in/arul-prakash-s-51a908294" target="_blank" rel="noopener noreferrer" class="team-link">LinkedIn</a>
+            <a href="mailto:arulprakashs100@gmail.com" class="team-link">Email</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <img class="team-photo" src="Francis.png" alt="Portrait of Francis V">
+        <div class="team-body">
+          <h3 class="team-name">FRANCIS V</h3>
+          <p class="team-role">UI & UX Designer &amp; System Developer</p>
+          <p class="team-bio">Hi, I am <strong>Francis V</strong>, the <strong>UI & UX Designer and System Developer</strong> of ResolviaAI. I craft the visual language and interaction patterns that help users understand and use ResolviaAI effectively.</p>
+          <p class="team-bio">I work across design and implementation to create components and layouts that balance aesthetics with usability and to ensure designs are feasible and robust in production.</p>
+          <p class="team-bio">My focus is on clear information architecture, thoughtful motion, and interfaces that guide users to solutions with minimum effort.</p>
+          <div class="team-links">
+            <a href="https://www.linkedin.com/in/francis-v-2319952a7" target="_blank" rel="noopener noreferrer" class="team-link">LinkedIn</a>
+            <a href="mailto:pilotfrancis05@gmail.com" class="team-link">Email</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="team-card reverse">
+        <img class="team-photo" src="Anbu.png" alt="Portrait of Anbu Kumar G">
+        <div class="team-body">
+          <h3 class="team-name">ANBU KUMAR G</h3>
+          <p class="team-role">AI Integration &amp; Application Tester</p>
+          <p class="team-bio">Hi, I am <strong>Anbu Kumar G</strong>, the <strong>AI Integration and Application Tester</strong> of ResolviaAI. I make sure our AI features behave predictably and that ticket data flows correctly through the system.</p>
+          <p class="team-bio">I design and run integration tests, validate AI outputs, and exercise edge cases so automation runs reliably at scale and admins can trust the results.</p>
+          <p class="team-bio">I enjoy catching issues early in development so users have a stable, dependable experience while we continue to ship new capabilities.</p>
+          <div class="team-links">
+            <a href="https://www.linkedin.com/in/anbukumar" target="_blank" rel="noopener noreferrer" class="team-link">LinkedIn</a>
+            <a href="mailto:anbukumargv@gmail.com" class="team-link">Email</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="team-support">
+      <div class="support-label">Official Support Email</div>
+      <a href="mailto:resolvia.aisupport@gmail.com" class="support-email">resolvia.aisupport@gmail.com</a>
+      <br>
+      <a href="https://www.linkedin.com/company/resolviaai/" target="_blank" rel="noopener noreferrer" class="company-link">Visit Official LinkedIn Page</a>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta-section section">
+    <div class="cta-inner">
+      <h2 class="cta-title">Ready to resolve smarter?</h2>
+      <p class="cta-sub">Join your team on ResolviaAI and let AI handle the routine — so you can focus on what matters.</p>
+      <div class="cta-actions">
+        <a href="register.html" class="btn-hero-primary">
+          Create Account →
+        </a>
+        <a href="login.html" class="btn-hero-secondary">
+          Sign In
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="section">
+    <div class="footer-logo">Resolvia<span>AI</span></div>
+    <div class="footer-center">
+      Built for Hackathon 2026 &nbsp;·&nbsp; AI-Powered IT Support Platform
+    </div>
+    <div class="footer-right">
+      <a href="login.html"    class="footer-link">Login</a>
+      <a href="register.html" class="footer-link">Register</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── Navbar scroll effect ───────────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.navbar');
+      if (window.scrollY > 40) {
+        nav.style.background = 'rgba(2,6,23,0.95)';
+      } else {
+        nav.style.background = 'rgba(2,6,23,0.7)';
+      }
+    });
+
+    // ── Scroll-reveal observer ─────────────────────────────────────────────
+    // Adds .visible to .team-card and .res-card as they enter the viewport
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target); // fire once
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.team-card, .res-card').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // ── Photo ambient glow: colour matches card type ───────────────────────
+    document.querySelectorAll('.team-card').forEach(card => {
+      const photo = card.querySelector('.team-photo');
+      if (!photo) return;
+      card.addEventListener('mouseenter', () => {
+        if (card.classList.contains('lead')) {
+          photo.style.boxShadow = '0 0 50px rgba(79,70,229,0.55), 0 30px 60px rgba(0,0,0,0.35)';
+        } else if (card.classList.contains('assistant')) {
+          photo.style.boxShadow = '0 0 50px rgba(14,165,233,0.5), 0 30px 60px rgba(0,0,0,0.35)';
+        } else {
+          photo.style.boxShadow = '0 0 45px rgba(129,140,248,0.45), 0 25px 50px rgba(0,0,0,0.3)';
+        }
+      });
+      card.addEventListener('mouseleave', () => {
+        photo.style.boxShadow = '';
+      });
+    });
+
+    // ═══════════════════════════════════════════════════
+    // PARTICLE CONSTELLATION BACKGROUND
+    // Teal-cyan nodes connected by lines when nearby,
+    // gently drifting. Mouse proximity pushes nodes away.
+    // ═══════════════════════════════════════════════════
+    (function() {
+      const canvas = document.getElementById('starCanvas');
+      const ctx    = canvas.getContext('2d');
+      let W, H, nodes, mouse = { x: -9999, y: -9999 };
+
+      const NODE_COUNT   = 72;
+      const MAX_DIST     = 140;   // line drawn if nodes within this distance
+      const MOUSE_REPEL  = 110;   // mouse pushes nodes away within this radius
+      const COLOR_NODE   = 'rgba(20,184,166,';   // teal-500
+      const COLOR_LINE   = 'rgba(14,165,233,';   // sky-500
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function makeNode() {
+        return {
+          x:  Math.random() * W,
+          y:  Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r:  Math.random() * 1.8 + 1.2
+        };
+      }
+
+      function init() {
+        resize();
+        nodes = Array.from({ length: NODE_COUNT }, makeNode);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Update positions
+        nodes.forEach(n => {
+          // Mouse repel
+          const dx = n.x - mouse.x, dy = n.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MOUSE_REPEL && dist > 0) {
+            const force = (MOUSE_REPEL - dist) / MOUSE_REPEL * 0.8;
+            n.vx += (dx / dist) * force;
+            n.vy += (dy / dist) * force;
+          }
+          // Dampen so they don't fly off
+          n.vx *= 0.98; n.vy *= 0.98;
+          n.x  += n.vx; n.y  += n.vy;
+          // Wrap edges
+          if (n.x < 0) n.x = W; if (n.x > W) n.x = 0;
+          if (n.y < 0) n.y = H; if (n.y > H) n.y = 0;
+        });
+
+        // Draw lines
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const d  = Math.sqrt(dx * dx + dy * dy);
+            if (d < MAX_DIST) {
+              const alpha = (1 - d / MAX_DIST) * 0.35;
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].x, nodes[i].y);
+              ctx.lineTo(nodes[j].x, nodes[j].y);
+              ctx.strokeStyle = COLOR_LINE + alpha + ')';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw nodes
+        nodes.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR_NODE + '0.75)';
+          ctx.fill();
+          // Subtle glow
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR_NODE + '0.08)';
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX; mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = -9999; mouse.y = -9999;
+      });
+
+      init();
+      draw();
+
+      // Respect prefers-reduced-motion
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        canvas.style.display = 'none';
+      }
+    })();
+
+    // ═══════════════════════════════════════════════════
+    // CUSTOM CURSOR
+    // ═══════════════════════════════════════════════════
+    (function() {
+      const ring = document.getElementById('customCursor');
+      const dot  = document.getElementById('customCursorDot');
+      if (!ring || !dot) return;
+
+      // Only on non-touch devices
+      if (!window.matchMedia('(hover: hover)').matches) return;
+
+      let mx = -100, my = -100;
+      let rx = -100, ry = -100;
+
+      window.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left  = mx + 'px';
+        dot.style.top   = my + 'px';
+      });
+
+      // Ring follows with slight lag (lerp)
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      (function animCursor() {
+        rx = lerp(rx, mx, 0.14);
+        ry = lerp(ry, my, 0.14);
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(animCursor);
+      })();
+
+      // Click ripple
+      window.addEventListener('mousedown', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(0.75)';
+      });
+      window.addEventListener('mouseup', () => {
+        ring.style.transform = 'translate(-50%,-50%) scale(1)';
+      });
+    })();
+
+  </script>
+</body>
+</html>
