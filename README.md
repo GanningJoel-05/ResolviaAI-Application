@@ -85,8 +85,8 @@ Traditional IT helpdesks suffer from:
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        FRONTEND                             │
-│   HTML/CSS/JS  ←→  common.js  ←→  dashboard.js             │
-│   admin-dashboard.js  ←→  script.js                        │
+│   HTML/CSS/JS  ←→  common.js  ←→  dashboard.js              │
+│   admin-dashboard.js  ←→  script.js                         │
 └──────────────────────┬──────────────────────────────────────┘
                        │ REST API (JWT Bearer Token)
 ┌──────────────────────▼──────────────────────────────────────┐
@@ -96,22 +96,22 @@ Traditional IT helpdesks suffer from:
 │        │                │                 │                 │
 │  AuthService      TicketService      AdminService           │
 │                        │                                    │
-│            ┌───────────┼───────────────┐                   │
-│            ▼           ▼               ▼                   │
+│            ┌───────────┼───────────────┐                    │
+│            ▼           ▼               ▼                    │
 │   AiClassifierService  AiSolutionService  AiRoutingService  │
-│            └───────────┼───────────────┘                   │
+│            └───────────┼───────────────┘                    │
 │                        ▼                                    │
-│              ChatGPTServiceWrapper                           │
+│              ChatGPTServiceWrapper                          │
 │                        │                                    │
 └────────────────────────┼────────────────────────────────────┘
                          │ HTTPS
 ┌────────────────────────▼────────────────────────────────────┐
-│              OpenAI GPT-4o Mini API                    │
+│              OpenAI GPT-4o Mini API                         │
 └─────────────────────────────────────────────────────────────┘
                          │
 ┌────────────────────────▼────────────────────────────────────┐
 │                    PostgreSQL Database                      │
-│           Users  ·  Tickets  ·  PasswordResetTokens        │
+│           Users  ·  Tickets  ·  PasswordResetTokens         │
 └─────────────────────────────────────────────────────────────┘
 ```
 
